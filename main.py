@@ -13,24 +13,29 @@ def add_expense(expense_sheet_list: list[dict],cat:str, name:str, amount:float, 
     })
     return True
 
-def check_ammount_type(ammount: str) -> float | None:
+def check_amount_type(amount: str) -> float | None:
     try:
-        value = float(ammount)
+        value = float(amount)
     except ValueError:
-        print("Please Enter a Valid Ammount")
+        print("Please Enter a Valid Amount")
         return None
-    return value if value >=0 else None
+    return value if value > 0 else None
 
 
 def new_expense(expense_sheet_list: list[dict]) -> bool:
     while True:
         print('Please enter the following:')
-        expense_category = input("What the Expense Category Please:")
-        expense_name = input('Please Enter the name of new expense: ')
-        expense_ammout = check_ammount_type(input("How much you want to spent in £: "))
-        note = input("Any Note you want to put for this Expense (Optional): ")
-        if expense_name != "" and expense_category != "" and expense_ammout is not None:
-            add = add_expense(expense_sheet_list = expense_sheet_list, cat = expense_category, name = expense_name, amount = expense_ammout, note = note)
+        expense_category = input("What the Expense Category Please:").strip()
+        expense_name = input('Please Enter the name of new expense: ').strip()
+        expense_amount = check_amount_type(input("How much you want to spent in £: "))
+
+        while  not expense_amount:
+            expense_amount = check_amount_type(input("How much you want to spent in £: "))
+
+        note = input("Any Note you want to put for this Expense (Optional): ").strip()
+
+        if expense_name and expense_category and expense_amount is not None:
+            add = add_expense(expense_sheet_list = expense_sheet_list, cat = expense_category, name = expense_name, amount = expense_amount, note = note)
             if add:
                 return True
         else:
@@ -51,8 +56,9 @@ def main():
             if expense_sheet_list == []:
                 print("No Expense Found")
             else:
+                print (f"Category | Expense Name | Amount (£) | Any Note \n")
                 for expense in expense_sheet_list:
-                    print(f"Category | Expense Name | Amount (£) | Any Note \n {expense['category']} | {expense['name']} | {expense['amount']:.2f} | {expense['note']} \n ")
+                    print(f"{expense['category']:>8} | {expense['name']:<12} | {expense['amount']:.2f}{' £':<5} | {expense['note'] or '-'} \n ")
         else:
             print("Please Enter a Valid Option")
 
